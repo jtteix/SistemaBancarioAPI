@@ -1,0 +1,523 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Bancário - Sprint 3</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow-sm">
+        <div class="container">
+            <span class="navbar-brand fw-bold">Sistema Bancário - Sprint 3</span>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/swagger" target="_blank" class="btn btn-outline-info btn-sm">Abrir Swagger</a>
+                <button id="btnLogout" class="btn btn-outline-light btn-sm d-none" onclick="logout()">
+                    Sair (Logout)
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <!-- Alertas Dinâmicos -->
+        <div id="alerta" class="alert d-none" role="alert"></div>
+
+        <!-- ========================================================= -->
+        <!-- TELA 1: LOGIN E REGISTRO DE USUÁRIO (AuthController)      -->
+        <!-- ========================================================= -->
+        <div id="secaoLogin" class="row justify-content-center g-4 mt-3">
+            <!-- Card Login -->
+            <div class="col-md-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Entrar no Sistema (JWT)</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="formLogin">
+                            <div class="mb-3">
+                                <label for="loginUsuario" class="form-label">Login</label>
+                                <input type="text" class="form-control" id="loginUsuario" placeholder="Digite seu login" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginSenha" class="form-label">Senha</label>
+                                <input type="password" class="form-control" id="loginSenha" placeholder="Digite sua senha" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Registrar Novo Usuário -->
+            <div class="col-md-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Criar Novo Acesso</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="formRegistrar">
+                            <div class="mb-3">
+                                <label for="regLogin" class="form-label">Novo Login</label>
+                                <input type="text" class="form-control" id="regLogin" placeholder="Ex: admin" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regSenha" class="form-label">Senha</label>
+                                <input type="password" class="form-control" id="regSenha" placeholder="Ex: 123456" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regPerfil" class="form-label">Perfil de Acesso</label>
+                                <select class="form-select" id="regPerfil">
+                                    <option value="Admin">Admin (Permite Excluir Contas)</option>
+                                    <option value="Gerente">Gerente (Sem Permissão de Exclusão)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-outline-secondary w-100">Registrar Usuário</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TELA 2: GERENCIAMENTO DE CONTAS (ContasController)        -->
+        <!-- ========================================================= -->
+        <div id="secaoSistema" class="d-none">
+
+            <!-- Formulário de Cadastro (POST) e Edição (PUT) -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 id="tituloFormulario" class="mb-0">Cadastrar Nova Conta Bancária</h5>
+                </div>
+                <div class="card-body">
+                    <form id="formConta" class="row g-3">
+                        <input type="hidden" id="contaId">
+
+                        <div class="col-md-3">
+                            <label for="numeroConta" class="form-label">Número da Conta</label>
+                            <input type="text" class="form-control" id="numeroConta" placeholder="Ex: 1001-5" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="titular" class="form-label">Titular</label>
+                            <input type="text" class="form-control" id="titular" placeholder="Nome completo do cliente" required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="tipoConta" class="form-label">Tipo de Conta</label>
+                            <select class="form-select" id="tipoConta" onchange="ajustarCamposTipoConta()">
+                                <option value="Corrente">Corrente</option>
+                                <option value="Poupanca">Poupança</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3" id="grupoSaldoInicial">
+                            <label for="saldoInicial" class="form-label">Saldo Inicial (R$)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="saldoInicial" value="0.00" required>
+                        </div>
+
+                        <div class="col-md-3" id="grupoChequeEspecial">
+                            <label for="limiteChequeEspecial" class="form-label">Limite Cheque Especial (R$)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="limiteChequeEspecial" value="500.00">
+                        </div>
+
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" id="btnSalvar" class="btn btn-success">Cadastrar Conta</button>
+                            <button type="button" id="btnCancelar" class="btn btn-secondary d-none" onclick="resetarFormulario()">
+                                Cancelar Edição
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela Dinâmica de Contas (GET / PUT / DELETE / Operações) -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Contas Bancárias Cadastradas</h5>
+                    <button class="btn btn-outline-light btn-sm" onclick="carregarContas()">Atualizar Tabela</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nº Conta</th>
+                                    <th>Titular</th>
+                                    <th>Tipo</th>
+                                    <th>Saldo</th>
+                                    <th>Cheque Especial</th>
+                                    <th class="text-center">Operações</th>
+                                    <th class="text-end">Gerenciar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaContas">
+                                <!-- Linhas geradas dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_AUTH = '/api/Auth';
+        const API_CONTAS = '/api/Contas';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            verificarAutenticacao();
+            ajustarCamposTipoConta();
+        });
+
+        function verificarAutenticacao() {
+            const token = localStorage.getItem('jwt_token');
+            if (token) {
+                document.getElementById('secaoLogin').classList.add('d-none');
+                document.getElementById('secaoSistema').classList.remove('d-none');
+                document.getElementById('btnLogout').classList.remove('d-none');
+                carregarContas();
+            } else {
+                document.getElementById('secaoLogin').classList.remove('d-none');
+                document.getElementById('secaoSistema').classList.add('d-none');
+                document.getElementById('btnLogout').classList.add('d-none');
+            }
+        }
+
+        function getHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+            };
+        }
+
+        function mostrarAlerta(mensagem, tipo = 'success') {
+            const alerta = document.getElementById('alerta');
+            alerta.className = `alert alert-${tipo} shadow-sm`;
+            alerta.textContent = mensagem;
+            alerta.classList.remove('d-none');
+            setTimeout(() => alerta.classList.add('d-none'), 5000);
+        }
+
+        async function extrairErro(response, padrao) {
+            try {
+                const data = await response.json();
+                return data.erro || data.title || padrao;
+            } catch {
+                return padrao;
+            }
+        }
+
+        // =========================================================
+        // 1. AUTENTICAÇÃO E REGISTRO (POST /api/Auth/...)
+        // =========================================================
+        document.getElementById('formRegistrar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dto = {
+                login: document.getElementById('regLogin').value,
+                senha: document.getElementById('regSenha').value,
+                perfil: document.getElementById('regPerfil').value
+            };
+
+            try {
+                const response = await fetch(`${API_AUTH}/registrar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dto)
+                });
+
+                if (!response.ok) {
+                    const msg = await extrairErro(response, 'Erro ao registrar usuário.');
+                    throw new Error(msg);
+                }
+
+                mostrarAlerta(`Usuário "${dto.login}" (${dto.perfil}) criado! Agora faça login ao lado.`, 'success');
+                document.getElementById('loginUsuario').value = dto.login;
+                document.getElementById('formRegistrar').reset();
+            } catch (err) {
+                mostrarAlerta(err.message, 'danger');
+            }
+        });
+
+        document.getElementById('formLogin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dto = {
+                login: document.getElementById('loginUsuario').value,
+                senha: document.getElementById('loginSenha').value
+            };
+
+            try {
+                const response = await fetch(`${API_AUTH}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dto)
+                });
+
+                if (!response.ok) {
+                    const msg = await extrairErro(response, 'Login ou senha inválidos.');
+                    throw new Error(msg);
+                }
+
+                const data = await response.json();
+                localStorage.setItem('jwt_token', data.token);
+                mostrarAlerta('Autenticado com sucesso!', 'success');
+                verificarAutenticacao();
+            } catch (err) {
+                mostrarAlerta(err.message, 'danger');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            resetarFormulario();
+            verificarAutenticacao();
+        }
+
+        // =========================================================
+        // 2. LISTAGEM DINÂMICA (GET /api/Contas)
+        // =========================================================
+        async function carregarContas() {
+            try {
+                const response = await fetch(API_CONTAS, { headers: getHeaders() });
+
+                if (response.status === 401) {
+                    logout();
+                    mostrarAlerta('Token expirado ou inválido (401). Faça login novamente.', 'warning');
+                    return;
+                }
+
+                if (!response.ok) throw new Error('Erro ao carregar contas.');
+
+                const contas = await response.json();
+                const tbody = document.getElementById('tabelaContas');
+                tbody.innerHTML = '';
+
+                if (contas.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">Nenhuma conta bancária cadastrada.</td></tr>`;
+                    return;
+                }
+
+                contas.forEach(conta => {
+                    const saldoFmt = Number(conta.saldo).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                    const limiteFmt = conta.tipoConta === 'Corrente'
+                        ? Number(conta.limiteChequeEspecial).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                        : '-';
+
+                    const badgeTipo = conta.tipoConta === 'Corrente'
+                        ? '<span class="badge bg-primary">Corrente</span>'
+                        : '<span class="badge bg-info text-dark">Poupança</span>';
+
+                    const botaoJuros = conta.tipoConta === 'Poupanca'
+                        ? `<button class="btn btn-outline-info btn-sm" onclick="renderJuros(${conta.id})" title="Render 0,5%">+Juros</button>`
+                        : '';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                            <td>${conta.id}</td>
+                            <td class="fw-semibold">${conta.numeroConta}</td>
+                            <td>${conta.titular}</td>
+                            <td>${badgeTipo}</td>
+                            <td class="fw-bold ${conta.saldo < 0 ? 'text-danger' : 'text-success'}">${saldoFmt}</td>
+                            <td>${limiteFmt}</td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-success" onclick="operacaoBancaria(${conta.id}, 'depositar')">Depositar</button>
+                                    <button class="btn btn-outline-secondary" onclick="operacaoBancaria(${conta.id}, 'sacar')">Sacar</button>
+                                    ${botaoJuros}
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-warning btn-sm me-1" onclick='prepararEdicao(${JSON.stringify(conta)})'>Editar</button>
+                                <button class="btn btn-danger btn-sm" onclick="excluirConta(${conta.id})">Excluir</button>
+                            </td>
+                        `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                mostrarAlerta(err.message, 'danger');
+            }
+        }
+
+        // =========================================================
+        // 3. CADASTRAR (POST) E ATUALIZAR (PUT)
+        // =========================================================
+        function ajustarCamposTipoConta() {
+            const tipo = document.getElementById('tipoConta').value;
+            const inputLimite = document.getElementById('limiteChequeEspecial');
+            if (tipo === 'Poupanca') {
+                inputLimite.value = '0.00';
+                inputLimite.disabled = true;
+            } else {
+                inputLimite.disabled = false;
+            }
+        }
+
+        document.getElementById('formConta').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('contaId').value;
+            const isEdicao = id !== '';
+
+            // Monta o DTO exato esperado pelo Controller (ContaCreateDTO ou ContaUpdateDTO)
+            const payload = isEdicao
+                ? {
+                    titular: document.getElementById('titular').value,
+                    limiteChequeEspecial: parseFloat(document.getElementById('limiteChequeEspecial').value) || 0
+                }
+                : {
+                    numeroConta: document.getElementById('numeroConta').value,
+                    titular: document.getElementById('titular').value,
+                    tipoConta: document.getElementById('tipoConta').value,
+                    saldoInicial: parseFloat(document.getElementById('saldoInicial').value) || 0,
+                    limiteChequeEspecial: parseFloat(document.getElementById('limiteChequeEspecial').value) || 0
+                };
+
+            const url = isEdicao ? `${API_CONTAS}/${id}` : API_CONTAS;
+            const metodo = isEdicao ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: metodo,
+                    headers: getHeaders(),
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const msg = await extrairErro(response, 'Erro ao salvar conta.');
+                    throw new Error(msg);
+                }
+
+                mostrarAlerta(isEdicao ? 'Conta atualizada com sucesso!' : 'Conta criada com sucesso!', 'success');
+                resetarFormulario();
+                carregarContas();
+            } catch (err) {
+                mostrarAlerta(err.message, 'danger');
+            }
+        });
+
+        function prepararEdicao(conta) {
+            document.getElementById('contaId').value = conta.id;
+            document.getElementById('numeroConta').value = conta.numeroConta;
+            document.getElementById('numeroConta').disabled = true;
+
+            document.getElementById('titular').value = conta.titular;
+
+            document.getElementById('tipoConta').value = conta.tipoConta;
+            document.getElementById('tipoConta').disabled = true;
+
+            document.getElementById('saldoInicial').value = conta.saldo;
+            document.getElementById('saldoInicial').disabled = true;
+
+            document.getElementById('limiteChequeEspecial').value = conta.limiteChequeEspecial;
+            document.getElementById('limiteChequeEspecial').disabled = (conta.tipoConta === 'Poupanca');
+
+            document.getElementById('tituloFormulario').textContent = `Editar Conta #${conta.id} (${conta.numeroConta})`;
+            document.getElementById('btnSalvar').textContent = 'Salvar Alterações';
+            document.getElementById('btnCancelar').classList.remove('d-none');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetarFormulario() {
+            document.getElementById('formConta').reset();
+            document.getElementById('contaId').value = '';
+
+            document.getElementById('numeroConta').disabled = false;
+            document.getElementById('tipoConta').disabled = false;
+            document.getElementById('saldoInicial').disabled = false;
+            document.getElementById('saldoInicial').value = '0.00';
+            document.getElementById('limiteChequeEspecial').value = '500.00';
+            ajustarCamposTipoConta();
+
+            document.getElementById('tituloFormulario').textContent = 'Cadastrar Nova Conta Bancária';
+            document.getElementById('btnSalvar').textContent = 'Cadastrar Conta';
+            document.getElementById('btnCancelar').classList.add('d-none');
+        }
+
+        // =========================================================
+        // 4. EXCLUIR CONTA (DELETE /api/Contas/{id})
+        // =========================================================
+        async function excluirConta(id) {
+            if (!confirm('Deseja realmente encerrar/excluir esta conta? (Apenas perfil Admin e saldo zerado)')) return;
+
+            try {
+                const response = await fetch(`${API_CONTAS}/${id}`, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+
+                if (response.status === 403) {
+                    mostrarAlerta('Acesso negado (403): apenas usuários com perfil Admin podem excluir contas.', 'danger');
+                    return;
+                }
+
+                if (!response.ok) {
+                    const msg = await extrairErro(response, 'Erro ao excluir conta.');
+                    throw new Error(msg);
+                }
+
+                mostrarAlerta('Conta excluída com sucesso!', 'success');
+                carregarContas();
+            } catch (err) {
+                mostrarAlerta(err.message, 'danger');
+            }
+        }
+
+        // =========================================================
+        // 5. OPERAÇÕES BANCÁRIAS (Depositar, Sacar, Render Juros)
+        // =========================================================
+        async function operacaoBancaria(id, tipoOperacao) {
+            const acao = tipoOperacao === 'depositar' ? 'Depósito' : 'Saque';
+            const entrada = prompt(`Informe o valor para ${acao} (R$):`);
+            if (!entrada) return;
+
+            const valor = parseFloat(entrada.replace(',', '.'));
+            if (isNaN(valor) || valor <= 0) {
+                mostrarAlerta('Informe um valor numérico maior que zero.', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_CONTAS}/${id}/${tipoOperacao}`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ valor })
+                });
+
+                if (!response.ok) {
+                    const msg = await extrairErro(response, `Erro ao realizar ${acao}.`);
+                    throw new Error(msg);
+                }
+
+                const data = await response.json();
+                mostrarAlerta(data.mensagem, 'success');
+                carregarContas();
+            } catch (err) {
+                mostrarAlerta(err.message, 'danger');
+            }
+        }
+
+        async function renderJuros(id) {
+            try {
+                const response = await fetch(`${API_CONTAS}/${id}/render-juros`, {
+                    method: 'POST',
+                    headers: getHeaders()
+                });
+
+                if (!response.ok) {
+                    const msg = await extrairErro(response, 'Erro ao aplicar rendimento.');
+                    throw new Error(msg);
+                }
+
+                const data = await response.json();
+                mostrarAlerta(data.mensagem, 'success');
+                carregarContas();
+            } catch (err) {
+                mostrarAlerta(err.message, 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

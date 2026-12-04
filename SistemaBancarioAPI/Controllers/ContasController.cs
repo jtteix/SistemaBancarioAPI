@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SistemaBancarioAPI.DTOs;
 using SistemaBancarioAPI.Services;
 
 namespace SistemaBancarioAPI.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ContasController : ControllerBase
@@ -69,6 +71,7 @@ namespace SistemaBancarioAPI.Controllers
         }
 
         // DELETE: api/Contas/5
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
