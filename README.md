@@ -1,7 +1,6 @@
 # Sistema Bancário API — Desafio 03 (Desenvolvimento de APIs e Serviços Web)
 
 **Estudante:** Jonathan Teixeira  
-**Repositório GitHub:** *(Insira aqui o link do seu repositório após realizar o push)*  
 **Tecnologias Utilizadas:** ASP.NET Core Web API (.NET), Entity Framework Core, MySQL, Autenticação JWT, Swagger (OpenAPI), HTML5, JavaScript (Fetch API) e Bootstrap 5.
 
 ---
